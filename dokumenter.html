@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <script>
-    if (sessionStorage.getItem("ssp-auth") !== "ok") { location.replace("index.html"); }
-  </script>
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dokumenter — Beboerforeningen Skodsborg Sundpark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,6 +87,16 @@
   .docbtn:hover{background:var(--brand);border-color:var(--brand);color:#fff;transform:translateY(-1px)}
   .docbtn svg{flex:none}
 
+  /* ---- delt dokumentmappe ---- */
+  .folder-box{display:none;border:1px solid var(--line);background:var(--mist);border-radius:16px;padding:28px 30px;margin-bottom:54px}
+  .folder-box.on{display:block}
+  .folder-box h2{font-size:1.5rem;margin-bottom:6px}
+  .folder-box p{color:var(--muted);max-width:62ch;margin-bottom:16px}
+  .folder-box iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:20px;display:none}
+  .folder-box iframe.on{display:block}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-soft);transform:translateY(-2px)}
+
   /* ---- footer ---- */
   footer{background:var(--ink);color:rgba(255,255,255,.78);padding:64px 0 30px}
   .foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -140,10 +147,6 @@
       <a class="lnk active" href="dokumenter.html">Dokumenter</a>
       <a class="lnk" href="hjem.html#vedtaegter">Vedtægter</a>
       <a class="lnk" href="beredskab.html">Beredskab</a>
-      <a class="logout-btn" href="#" id="logout">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-        Log ud
-      </a>
     </nav>
     <button class="burger" id="burger" aria-label="Åbn menu"><span></span><span></span><span></span></button>
   </div>
@@ -158,7 +161,6 @@
   <a href="dokumenter.html">Dokumenter</a>
   <a href="hjem.html#vedtaegter">Vedtægter</a>
   <a href="beredskab.html">Beredskab</a>
-  <a class="btn btn-ink" href="#" id="logout-m" style="background:#fff">Log ud</a>
 </div>
 
 <!-- PAGE HEAD -->
@@ -167,13 +169,19 @@
     <div class="crumbs"><a href="hjem.html#top">Forside</a> &rsaquo; Dokumenter</div>
     <span class="kicker">Arkiv</span>
     <h1>Dokumenter &amp; referater</h1>
-    <p>Alt fra foreningen samlet ét sted — referater, bestyrelsens beretninger og årsregnskaber. Hvert dokument kan åbnes, downloades som PDF eller printes.</p>
+    <p>Alt fra foreningen samlet ét sted — nyhedsbreve, referater, bestyrelsens beretninger og årsregnskaber. Ingen kode eller login er nødvendig.</p>
   </div>
 </section>
 
 <!-- DOCUMENTS -->
 <section class="docs-section">
   <div class="wrap">
+    <div class="folder-box" id="folder-box">
+      <h2>Foreningens dokumentmappe</h2>
+      <p>Her ligger de nyeste nyhedsbreve og dokumenter. Bestyrelsen lægger filer i mappen, og de kan ses her med det samme. Word-, Excel- og PDF-filer åbnes direkte.</p>
+      <a class="btn btn-primary" id="folder-link" href="#" target="_blank" rel="noopener">Åbn dokumentmappen</a>
+      <iframe id="folder-frame" title="Foreningens dokumentmappe" loading="lazy"></iframe>
+    </div>
     <div class="doc-group reveal" id="referater">
       <h2>Referater <small>Generalforsamling</small></h2>
       <p class="sub">Referater fra de ordinære generalforsamlinger.</p>
@@ -228,7 +236,23 @@
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script>
+  // ---- delt dokumentmappe (sættes i config.js) ----
+  (function(){
+    const url = (window.SSP_CONFIG && window.SSP_CONFIG.DOKUMENTMAPPE_URL) || '';
+    if(!/^https:\/\//.test(url)) return;
+    document.getElementById('folder-link').href = url;
+    document.getElementById('folder-box').classList.add('on');
+    // Google Drive-mapper kan vises direkte på siden
+    const m = url.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/);
+    if(m){
+      const f = document.getElementById('folder-frame');
+      f.src = 'https://drive.google.com/embeddedfolderview?id=' + m[1] + '#list';
+      f.classList.add('on');
+    }
+  })();
+
   // ---- document data ----
   const DOCS = {
     referater:  { label: 'Referat',   file: 'Referat',   years: [2025, 2024, 2023, 2022, 2021, 2020, 2019] },
@@ -301,15 +325,6 @@
     es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
   },{threshold:.14});
   document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i%4*70)+'ms'; io.observe(el); });
-
-  // ---- logout ----
-  function logout(ev){
-    ev.preventDefault();
-    sessionStorage.removeItem('ssp-auth');
-    location.replace('index.html');
-  }
-  document.getElementById('logout').addEventListener('click', logout);
-  document.getElementById('logout-m').addEventListener('click', logout);
 </script>
 </body>
 </html>

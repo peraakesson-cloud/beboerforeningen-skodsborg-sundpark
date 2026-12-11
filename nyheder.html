@@ -2,7 +2,6 @@
 <html lang="da">
 <head>
   <script>
-    if (sessionStorage.getItem("ssp-auth") !== "ok") { location.replace("index.html"); }
     document.documentElement.className = "js";
   </script>
 <meta charset="UTF-8">
@@ -149,10 +148,6 @@
       <a class="lnk" href="dokumenter.html">Dokumenter</a>
       <a class="lnk" href="hjem.html#vedtaegter">Vedtægter</a>
       <a class="lnk" href="beredskab.html">Beredskab</a>
-      <a class="logout-btn" href="#" id="logout">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-        Log ud
-      </a>
     </nav>
     <button class="burger" id="burger" aria-label="Åbn menu"><span></span><span></span><span></span></button>
   </div>
@@ -167,7 +162,6 @@
   <a href="dokumenter.html">Dokumenter</a>
   <a href="hjem.html#vedtaegter">Vedtægter</a>
   <a href="beredskab.html">Beredskab</a>
-  <a class="btn btn-ink" href="#" id="logout-m" style="background:#fff">Log ud</a>
 </div>
 
 <!-- PAGE HEAD -->
@@ -225,6 +219,8 @@
       <p><a class="btn btn-ink" href="dokumenter/29-01-2025-Nyhedsbrev.pdf" target="_blank" rel="noopener" style="margin-top:8px">Åbn nyhedsbrev (PDF)</a></p>
     </article>
 
+    <p class="news-note" id="news-folder" hidden>Alle nyhedsbreve og dokumenter ligger i <a id="news-folder-link" href="#" target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">foreningens dokumentmappe</a>.</p>
+
     <p class="news-note">Har du et forslag til en nyhed eller en oplysning, der bør deles med beboerne? Skriv til bestyrelsen på <a href="mailto:beboerrep.skodsborg@jubii.dk" style="color:var(--brand);text-decoration:underline">beboerrep.skodsborg@jubii.dk</a>.</p>
 
   </div>
@@ -266,7 +262,16 @@
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script>
+  // link til den delte dokumentmappe (sættes i config.js)
+  (function(){
+    const url = (window.SSP_CONFIG && window.SSP_CONFIG.DOKUMENTMAPPE_URL) || '';
+    if(!/^https:\/\//.test(url)) return;
+    document.getElementById('news-folder-link').href = url;
+    document.getElementById('news-folder').hidden = false;
+  })();
+
   // header scroll state
   const hdr = document.getElementById('hdr');
   const onScroll = ()=> hdr.classList.toggle('scrolled', window.scrollY > 40);
@@ -283,15 +288,6 @@
     es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
   },{threshold:.12});
   document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i%3*70)+'ms'; io.observe(el); });
-
-  // logout
-  function logout(ev){
-    ev.preventDefault();
-    sessionStorage.removeItem('ssp-auth');
-    location.replace('index.html');
-  }
-  document.getElementById('logout').addEventListener('click', logout);
-  document.getElementById('logout-m').addEventListener('click', logout);
 </script>
 </body>
 </html>

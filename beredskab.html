@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <script>
-    if (sessionStorage.getItem("ssp-auth") !== "ok") { location.replace("index.html"); }
-  </script>
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Beredskabsplan — Beboerforeningen Skodsborg Sundpark</title>
 <meta name="description" content="Beredskabsplan for Beboerforeningen Skodsborg Sundpark — WhatsApp-gruppe, alarmering, handlingsplaner og ansvarsfordeling.">
@@ -183,10 +180,6 @@
       <a class="lnk" href="dokumenter.html">Dokumenter</a>
       <a class="lnk" href="hjem.html#vedtaegter">Vedtægter</a>
       <a class="lnk active" href="beredskab.html">Beredskab</a>
-      <a class="logout-btn" href="#" id="logout">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-        Log ud
-      </a>
     </nav>
     <button class="burger" id="burger" aria-label="Åbn menu"><span></span><span></span><span></span></button>
   </div>
@@ -201,7 +194,6 @@
   <a href="dokumenter.html">Dokumenter</a>
   <a href="hjem.html#vedtaegter">Vedtægter</a>
   <a href="beredskab.html">Beredskab</a>
-  <a class="btn btn-ink" href="#" id="logout-m" style="background:#fff">Log ud</a>
 </div>
 
 <!-- PAGE HEAD -->
@@ -501,15 +493,6 @@
     es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
   },{threshold:.12});
   document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i%4*60)+'ms'; io.observe(el); });
-
-  // logout
-  function logout(ev){
-    ev.preventDefault();
-    sessionStorage.removeItem('ssp-auth');
-    location.replace('index.html');
-  }
-  document.getElementById('logout').addEventListener('click', logout);
-  document.getElementById('logout-m').addEventListener('click', logout);
 
   // print / save the page as PDF
   document.getElementById('print-beredskab').addEventListener('click', function(){
